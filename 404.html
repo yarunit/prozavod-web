@@ -12,29 +12,72 @@
   <meta name="apple-mobile-web-app-title" content="ProZavod">
   <meta name="theme-color" content="#1D4ED8">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="icon" type="image/png" href="favicon.png?v=131">
   <title>ProZavod</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    body { margin:0; background:#f6f7f9 }
-    #launch { position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
-      gap:12px; z-index:999; pointer-events:none; background:#fff; color:#191f2b;
-      font:600 26px system-ui,sans-serif; letter-spacing:-.7px; transition:opacity .15s }
-    #launch img {border-radius:10px}
-    @media(prefers-reduced-motion:reduce){#launch{transition:none}}
+    body { margin:0; background:#edf4ff }
+    #launch {
+      position:fixed; inset:0; z-index:2147483647;
+      display:grid; place-content:center; justify-items:center; gap:20px;
+      color:#111b31; font:700 30px/1.1 system-ui,sans-serif; letter-spacing:-1px;
+      background:radial-gradient(ellipse at center,#fbfdff 5%,transparent 77%),
+        linear-gradient(#215ad510 1px, transparent 1px) center /32px 32px,
+        linear-gradient(90deg,#215ad510 1px,transparent 1px) center /32px 32px,#e6efff;
+      transition:opacity .32s ease-out;
+    }
+    #launch.ready { opacity:0; pointer-events:none }
+    #launch svg { display:block; width:84px; border-radius:23px;
+      box-shadow:0 12px 30px -8px #1d4ed85e,0 1px 3px #18378112 }
+    #launch .gear { transform-origin:48px 48px; animation:turn 3.2s linear infinite }
+    #launch .track { width:128px; height:3px; border-radius:8px; overflow:hidden; background:#dce7ff }
+    #launch .track::after { content:""; display:block; height:100%; width:53%; border-radius:8px;
+      background:linear-gradient(90deg,#2655ec,#4a9afd); animation:travel 1.15s ease-in-out infinite }
+    @keyframes turn { to { transform:rotate(360deg) } }
+    @keyframes travel { from { transform:translateX(-104%) } to { transform:translateX(195%) } }
+    @media(prefers-reduced-motion:reduce) {
+      #launch { transition:none }
+      #launch .gear,#launch .track::after { animation:none }
+      #launch .track::after { width:100% }
+    }
   </style>
 </head>
 <body>
   <div id="launch" role="status" aria-label="Загрузка ProZavod">
-    <img src="icons/Icon-192.png" alt="" width="44" height="44">ProZavod
+    <svg viewBox="0 0 96 96" width="84" height="84" aria-hidden="true">
+      <rect width="96" height="96" rx="23" fill="#2157f7"/>
+      <g class="gear" fill="white">
+        <circle cx="48" cy="48" r="24.5" stroke="white" stroke-width="5.5" fill="none"/>
+        <path id="tooth" d="M43 22.5 42 15h12l-1 7.5Z"/>
+        <use href="#tooth" transform="rotate(45 48 48)"/>
+        <use href="#tooth" transform="rotate(90 48 48)"/>
+        <use href="#tooth" transform="rotate(135 48 48)"/>
+        <use href="#tooth" transform="rotate(180 48 48)"/>
+        <use href="#tooth" transform="rotate(225 48 48)"/>
+        <use href="#tooth" transform="rotate(270 48 48)"/>
+        <use href="#tooth" transform="rotate(315 48 48)"/>
+      </g>
+      <g fill="white">
+        <rect x="37" y="42" width="6" height="14" rx="1"/>
+        <rect x="45" y="33" width="6" height="23" rx="1"/>
+        <rect x="53" y="38" width="6" height="18" rx="1"/>
+      </g>
+    </svg>
+    ProZavod
+    <div class="track" aria-hidden="true"></div>
   </div>
   <script>
+    const launch = document.getElementById('launch');
+    const started = performance.now();
     window.addEventListener('flutter-first-frame', () => {
-      const splash=document.getElementById('launch');
-      splash.style.opacity=0;
-      setTimeout(()=>splash.remove(),230);
+      const remaining = matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 0 : Math.max(0, 620 - (performance.now() - started));
+      setTimeout(() => {
+        launch.classList.add('ready');
+        setTimeout(() => launch.remove(), 350);
+      }, remaining);
     }, {once:true});
   </script>
-  <script src="flutter_bootstrap.js" async></script>
+  <script src="flutter_bootstrap.js?v=131" async></script>
 </body>
 </html>
