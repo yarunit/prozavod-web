@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="ProZavod">
   <meta name="theme-color" content="#1D4ED8">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-  <link rel="icon" type="image/png" href="favicon.png?v=131">
+  <link rel="icon" type="image/png" href="prozavod.0e07ea23d5944a14.png">
   <title>ProZavod</title>
   <link rel="manifest" href="manifest.json">
   <style>
@@ -29,7 +29,7 @@
     #launch.ready { opacity:0; pointer-events:none }
     #launch svg { display:block; width:84px; border-radius:23px;
       box-shadow:0 12px 30px -8px #1d4ed85e,0 1px 3px #18378112 }
-    #launch .gear { transform-origin:48px 48px; animation:turn 3.2s linear infinite }
+    #launch .gear { transform-origin:48px 48px; animation:turn 2.4s linear infinite }
     #launch .track { width:128px; height:3px; border-radius:8px; overflow:hidden; background:#dce7ff }
     #launch .track::after { content:""; display:block; height:100%; width:53%; border-radius:8px;
       background:linear-gradient(90deg,#2655ec,#4a9afd); animation:travel 1.15s ease-in-out infinite }
@@ -71,13 +71,53 @@
     const started = performance.now();
     window.addEventListener('flutter-first-frame', () => {
       const remaining = matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 0 : Math.max(0, 620 - (performance.now() - started));
+        ? 0 : Math.max(0, 1150 - (performance.now() - started));
       setTimeout(() => {
         launch.classList.add('ready');
         setTimeout(() => launch.remove(), 350);
       }, remaining);
     }, {once:true});
   </script>
-  <script src="flutter_bootstrap.js?v=131" async></script>
+  <script>
+    // The release builder fingerprints both scripts. Recheck even a cached page
+    // on each visit, without touching employee sessions or other origin data.
+    const bundled = 'flutter_bootstrap.e132d834239c529a.js';
+    async function start() {
+      if (/^flutter_bootstrap[.][a-f0-9]{16}[.]js$/.test(bundled)) {
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), 1500);
+        try {
+          const response = await fetch('release.json?t=' + Date.now(), {
+            cache: 'no-store', credentials: 'omit', signal: abort.signal
+          });
+          if (response.ok) {
+            const {release} = await response.json();
+            const url = new URL(location.href);
+            if (/^[a-f0-9]{16}$/.test(release) &&
+                bundled !== 'flutter_bootstrap.' + release + '.js' &&
+                url.searchParams.get('v') !== release) {
+              url.searchParams.set('v', release);
+              location.replace(url.href);
+              return;
+            }
+          }
+        } catch (_) {
+          // A slow version check must not block launch.
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      const script = document.createElement('script');
+      script.src = bundled;
+      script.onerror = () => {
+        script.onerror = null;
+        const fallback = document.createElement('script');
+        fallback.src = 'flutter_bootstrap.js?t=' + Date.now();
+        document.body.append(fallback);
+      };
+      document.body.append(script);
+    }
+    start();
+  </script>
 </body>
 </html>
